@@ -1,0 +1,157 @@
+{% extends "base.html" %}
+{% block title %}{{ product.name }} – PriceWise{% endblock %}
+
+{% block content %}
+<div class="container section-pad">
+
+  <!-- Breadcrumb -->
+  <nav aria-label="breadcrumb" class="mb-4">
+    <ol class="breadcrumb">
+      <li class="breadcrumb-item"><a href="{{ url_for('index') }}">Home</a></li>
+      <li class="breadcrumb-item"><a href="{{ url_for('products', category=product.category) }}">{{ product.category }}</a></li>
+      <li class="breadcrumb-item active">{{ product.name }}</li>
+    </ol>
+  </nav>
+
+  <div class="row g-5">
+    <!-- ── Product Image ── -->
+    <div class="col-md-5">
+      <div class="detail-img-card">
+        <img src="{{ product.image }}" alt="{{ product.name }}" class="detail-img" />
+        {% if product.discount_pct and product.discount_pct > 5 %}
+          <div class="detail-discount-badge">Save {{ product.discount_pct }}%</div>
+        {% endif %}
+      </div>
+      <!-- Wishlist & Compare buttons -->
+      <div class="d-flex gap-2 mt-3">
+        <a href="{{ url_for('wishlist_toggle', product_id=product.id) }}" class="btn btn-outline-danger w-50">
+          <i class="bi bi-heart{% if product.id in wishlist_ids %}-fill{% endif %}"></i>
+          {% if product.id in wishlist_ids %}In Wishlist{% else %}Add to Wishlist{% endif %}
+        </a>
+        <a href="{{ url_for('compare', id1=product.id) }}" class="btn btn-outline-secondary w-50">
+          <i class="bi bi-arrow-left-right"></i> Compare
+        </a>
+      </div>
+    </div>
+
+    <!-- ── Product Info ── -->
+    <div class="col-md-7">
+      <span class="cat-tag mb-2 d-inline-block">{{ product.category }}</span>
+      <h1 class="detail-title">{{ product.name }}</h1>
+      <p class="detail-desc">{{ product.description }}</p>
+
+      {% if product.best_store %}
+        <div class="best-buy-banner">
+          <i class="bi bi-trophy-fill"></i>
+          Best Buy: <strong>{{ product.best_store }}</strong> at
+          <strong>₹{{ "{:,.0f}".format(product.lowest_price) }}</strong>
+          {% if product.savings %}
+            — Save ₹{{ "{:,.0f}".format(product.savings) }}
+          {% endif %}
+        </div>
+      {% endif %}
+
+      <!-- ── Full Price Comparison Table ── -->
+      <h5 class="mt-4 mb-3"><i class="bi bi-table"></i> Price Comparison</h5>
+      <div class="price-compare-table">
+        <table class="table table-borderless align-middle mb-0">
+          <thead>
+            <tr>
+              <th>Store</th>
+              <th>Price</th>
+              <th>Difference</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% set stores = [
+              ('Amazon',   product.amazon_price),
+              ('Flipkart', product.flipkart_price),
+              ('Meesho',   product.meesho_price),
+              ('Myntra',   product.myntra_price),
+            ] %}
+            {% set lowest = product.lowest_price %}
+            {% for store_name, price in stores %}
+              {% if price %}
+              <tr class="{% if store_name == product.best_store %}best-store-row{% endif %}">
+                <td>
+                  <span class="store-pill store-{{ store_name|lower }}">{{ store_name }}</span>
+                </td>
+                <td><strong>₹{{ "{:,.0f}".format(price) }}</strong></td>
+                <td>
+                  {% if price == lowest %}
+                    <span class="text-success fw-bold">Lowest</span>
+                  {% else %}
+                    <span class="text-danger">+₹{{ "{:,.0f}".format(price - lowest) }}</span>
+                  {% endif %}
+                </td>
+                <td>
+                  {% if store_name == product.best_store %}
+                    <span class="badge bg-success"><i class="bi bi-check-circle"></i> Best Buy</span>
+                  {% else %}
+                    <span class="badge bg-secondary">Available</span>
+                  {% endif %}
+                </td>
+              </tr>
+              {% endif %}
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+
+      <p class="text-muted small mt-2"><i class="bi bi-clock"></i>
+        Last updated: {{ product.last_updated or "N/A" }}
+      </p>
+    </div>
+  </div>
+
+  <!-- ── Price History Chart ── -->
+  {% if history %}
+  <div class="chart-card mt-5">
+    <h5><i class="bi bi-graph-up-arrow"></i> Price History</h5>
+    <canvas id="priceChart" height="100"></canvas>
+  </div>
+  {% endif %}
+
+</div>
+{% endblock %}
+
+{% block extra_js %}
+{% if history %}
+<script>
+  const labels   = {{ history | map(attribute='recorded_date') | list | tojson }};
+  const amazon   = {{ history | map(attribute='amazon_price')   | list | tojson }};
+  const flipkart = {{ history | map(attribute='flipkart_price') | list | tojson }};
+  const meesho   = {{ history | map(attribute='meesho_price')   | list | tojson }};
+  const myntra   = {{ history | map(attribute='myntra_price')   | list | tojson }};
+
+  const ctx = document.getElementById("priceChart").getContext("2d");
+  new Chart(ctx, {
+    type: "line",
+    data: {
+      labels,
+      datasets: [
+        { label: "Amazon",   data: amazon,   borderColor: "#FF9900", backgroundColor: "#FF990022", tension: 0.4, pointRadius: 5 },
+        { label: "Flipkart", data: flipkart, borderColor: "#2874F0", backgroundColor: "#2874F022", tension: 0.4, pointRadius: 5 },
+        { label: "Meesho",   data: meesho,   borderColor: "#F43397", backgroundColor: "#F4339722", tension: 0.4, pointRadius: 5 },
+        { label: "Myntra",   data: myntra,   borderColor: "#FF3F6C", backgroundColor: "#FF3F6C22", tension: 0.4, pointRadius: 5 },
+      ]
+    },
+    options: {
+      responsive: true,
+      plugins: {
+        legend: { position: "top" },
+        tooltip: {
+          callbacks: {
+            label: ctx => ctx.dataset.label + ": ₹" + (ctx.raw?.toLocaleString("en-IN") ?? "N/A")
+          }
+        }
+      },
+      scales: {
+        y: { ticks: { callback: v => "₹" + v.toLocaleString("en-IN") } }
+      }
+    }
+  });
+</script>
+{% endif %}
+{% endblock %}

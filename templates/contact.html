@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block title %}Contact – PriceWise{% endblock %}
+
+{% block content %}
+<div class="container section-pad" style="max-width:680px">
+  <h2 class="page-title mb-2">Get in Touch</h2>
+  <p class="text-muted mb-5">Have feedback, suggestions or questions? We'd love to hear from you.</p>
+
+  <div class="contact-card">
+    <form method="POST" action="{{ url_for('contact') }}">
+      <div class="mb-4">
+        <label class="form-label">Your Name *</label>
+        <input type="text" name="name" class="form-control form-control-lg" required
+               placeholder="Ravi Kumar" />
+      </div>
+      <div class="mb-4">
+        <label class="form-label">Email Address *</label>
+        <input type="email" name="email" class="form-control form-control-lg" required
+               placeholder="ravi@example.com" />
+      </div>
+      <div class="mb-4">
+        <label class="form-label">Message *</label>
+        <textarea name="message" class="form-control" rows="5" required
+                  placeholder="Your message…"></textarea>
+      </div>
+      <button type="submit" class="btn btn-accent btn-lg w-100">
+        <i class="bi bi-send-fill"></i> Send Message
+      </button>
+    </form>
+  </div>
+
+  <div class="contact-info mt-5 row g-4 text-center">
+    <div class="col-md-4">
+      <div class="contact-info-tile">
+        <i class="bi bi-envelope-fill"></i>
+        <p>hello@pricewise.in</p>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="contact-info-tile">
+        <i class="bi bi-geo-alt-fill"></i>
+        <p>India</p>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="contact-info-tile">
+        <i class="bi bi-github"></i>
+        <p>github.com/pricewise</p>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

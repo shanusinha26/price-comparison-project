@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% block title %}About – PriceWise{% endblock %}
+
+{% block content %}
+<div class="container section-pad" style="max-width:860px">
+  <h2 class="page-title mb-2">About PriceWise</h2>
+  <p class="lead text-muted mb-5">A smarter way to shop online in India.</p>
+
+  <div class="about-grid">
+    <div class="about-img-col">
+      <div class="about-graphic">
+        <i class="bi bi-lightning-charge-fill"></i>
+      </div>
+    </div>
+    <div class="about-text-col">
+      <h4>What is PriceWise?</h4>
+      <p>PriceWise is a web application built as a college mini project that allows Indian consumers to compare product prices across major online shopping platforms — Amazon, Flipkart, Meesho, and Myntra — from a single, easy-to-use interface.</p>
+      <p>Instead of manually switching between tabs and noting down prices, PriceWise presents all prices side-by-side, highlights the best deal, and shows how much you save.</p>
+      <h4 class="mt-4">Why We Built It</h4>
+      <p>Online shopping in India is fragmented. The same product can have wildly different prices on different platforms. PriceWise solves this by aggregating prices and empowering users to make informed purchasing decisions.</p>
+    </div>
+  </div>
+
+  <!-- Features -->
+  <h4 class="mt-5 mb-4">Key Features</h4>
+  <div class="row g-3">
+    {% set feats = [
+      ('search', 'bi-search', 'Instant Search', 'Find products quickly with autocomplete suggestions.'),
+      ('compare', 'bi-arrow-left-right', 'Side-by-Side Compare', 'Compare any two products head-to-head.'),
+      ('chart', 'bi-graph-up-arrow', 'Price History', 'Track how prices change over time with visual charts.'),
+      ('wishlist', 'bi-heart', 'Wishlist', 'Save products you are interested in for later.'),
+      ('dark', 'bi-moon-stars', 'Dark Mode', 'Switch to a comfortable dark theme anytime.'),
+      ('admin', 'bi-shield-lock', 'Admin Panel', 'Full CRUD management for products and prices.'),
+    ] %}
+    {% for _, icon, title, desc in feats %}
+    <div class="col-md-4">
+      <div class="feature-tile">
+        <i class="bi {{ icon }} feature-icon"></i>
+        <h6>{{ title }}</h6>
+        <p class="small text-muted">{{ desc }}</p>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+
+  <!-- Tech Stack -->
+  <h4 class="mt-5 mb-3">Technologies Used</h4>
+  <div class="tech-stack">
+    <span class="tech-badge">Python 3</span>
+    <span class="tech-badge">Flask</span>
+    <span class="tech-badge">SQLite</span>
+    <span class="tech-badge">Jinja2</span>
+    <span class="tech-badge">Bootstrap 5</span>
+    <span class="tech-badge">JavaScript</span>
+    <span class="tech-badge">Chart.js</span>
+    <span class="tech-badge">HTML5</span>
+    <span class="tech-badge">CSS3</span>
+  </div>
+</div>
+{% endblock %}

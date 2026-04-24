@@ -1,0 +1,158 @@
+{% extends "base.html" %}
+{% block title %}Products – PriceWise{% endblock %}
+
+{% block content %}
+<div class="container section-pad">
+
+  <!-- ── Page Header ── -->
+  <div class="page-header-row">
+    <h2 class="page-title">
+      {% if search_query %}Results for "<em>{{ search_query }}</em>"
+      {% elif selected_category %}{{ selected_category }}s
+      {% else %}All Products{% endif %}
+    </h2>
+    <span class="result-count">{{ products|length }} item{{ 's' if products|length != 1 }}</span>
+  </div>
+
+  <div class="row g-4">
+    <!-- ── Sidebar Filters ── -->
+    <div class="col-lg-3">
+      <div class="filter-card">
+        <h6 class="filter-title"><i class="bi bi-funnel"></i> Filter &amp; Sort</h6>
+
+        <!-- Search -->
+        <form method="GET" action="{{ url_for('products') }}" id="filterForm">
+          <div class="mb-3">
+            <label class="form-label small">Search</label>
+            <div class="input-group input-group-sm">
+              <input type="text" name="q" class="form-control" placeholder="Product name…" value="{{ search_query }}">
+              <button class="btn btn-accent" type="submit"><i class="bi bi-search"></i></button>
+            </div>
+          </div>
+
+          <!-- Category -->
+          <div class="mb-3">
+            <label class="form-label small">Category</label>
+            <select name="category" class="form-select form-select-sm" onchange="this.form.submit()">
+              <option value="">All Categories</option>
+              {% for cat in categories %}
+                <option value="{{ cat['category'] }}" {% if cat['category'] == selected_category %}selected{% endif %}>
+                  {{ cat['category'] }}
+                </option>
+              {% endfor %}
+            </select>
+            {% if selected_category %}<input type="hidden" name="q" value="{{ search_query }}">{% endif %}
+          </div>
+
+          <!-- Sort -->
+          <div class="mb-3">
+            <label class="form-label small">Sort by</label>
+            <select name="sort" class="form-select form-select-sm" onchange="this.form.submit()">
+              <option value="">Default</option>
+              <option value="lowest"  {% if selected_sort=='lowest'  %}selected{% endif %}>Lowest Price</option>
+              <option value="highest" {% if selected_sort=='highest' %}selected{% endif %}>Highest Price</option>
+              <option value="savings" {% if selected_sort=='savings' %}selected{% endif %}>Best Savings</option>
+              <option value="newest"  {% if selected_sort=='newest'  %}selected{% endif %}>Newest</option>
+            </select>
+          </div>
+
+          {% if selected_category or search_query or selected_sort %}
+            <a href="{{ url_for('products') }}" class="btn btn-sm btn-outline-secondary w-100">
+              <i class="bi bi-x-circle"></i> Clear Filters
+            </a>
+          {% endif %}
+        </form>
+
+        <!-- Compare Box -->
+        <hr />
+        <h6 class="filter-title mt-2"><i class="bi bi-arrow-left-right"></i> Quick Compare</h6>
+        <a href="{{ url_for('compare') }}" class="btn btn-sm btn-outline-accent w-100">Go to Compare Page</a>
+      </div>
+    </div>
+
+    <!-- ── Product Grid ── -->
+    <div class="col-lg-9">
+      {% if products %}
+        <div class="row g-4" id="productGrid">
+          {% for p in products %}
+          <div class="col-sm-6 col-xl-4">
+            <div class="product-card h-100">
+              {% if p.discount_pct and p.discount_pct > 5 %}
+                <div class="discount-badge">-{{ p.discount_pct }}%</div>
+              {% endif %}
+              <div class="product-img-wrap">
+                <img src="{{ p.image }}" alt="{{ p.name }}" class="product-img" loading="lazy" />
+              </div>
+              <div class="product-card-body">
+                <span class="cat-tag">{{ p.category }}</span>
+                <h6 class="product-name">{{ p.name }}</h6>
+
+                {% if p.lowest_price %}
+                  <!-- Mini price table -->
+                  <div class="mini-price-table">
+                    {% if p.amazon_price %}
+                      <div class="mini-row {% if p.best_store=='Amazon' %}best{% endif %}">
+                        <span>Amazon</span>
+                        <span>₹{{ "{:,.0f}".format(p.amazon_price) }}</span>
+                        {% if p.best_store=='Amazon' %}<i class="bi bi-trophy-fill text-warning"></i>{% endif %}
+                      </div>
+                    {% endif %}
+                    {% if p.flipkart_price %}
+                      <div class="mini-row {% if p.best_store=='Flipkart' %}best{% endif %}">
+                        <span>Flipkart</span>
+                        <span>₹{{ "{:,.0f}".format(p.flipkart_price) }}</span>
+                        {% if p.best_store=='Flipkart' %}<i class="bi bi-trophy-fill text-warning"></i>{% endif %}
+                      </div>
+                    {% endif %}
+                    {% if p.meesho_price %}
+                      <div class="mini-row {% if p.best_store=='Meesho' %}best{% endif %}">
+                        <span>Meesho</span>
+                        <span>₹{{ "{:,.0f}".format(p.meesho_price) }}</span>
+                        {% if p.best_store=='Meesho' %}<i class="bi bi-trophy-fill text-warning"></i>{% endif %}
+                      </div>
+                    {% endif %}
+                    {% if p.myntra_price %}
+                      <div class="mini-row {% if p.best_store=='Myntra' %}best{% endif %}">
+                        <span>Myntra</span>
+                        <span>₹{{ "{:,.0f}".format(p.myntra_price) }}</span>
+                        {% if p.best_store=='Myntra' %}<i class="bi bi-trophy-fill text-warning"></i>{% endif %}
+                      </div>
+                    {% endif %}
+                  </div>
+                  <div class="price-row mt-2">
+                    <span class="best-price">₹{{ "{:,.0f}".format(p.lowest_price) }}</span>
+                    <span class="best-store-tag">{{ p.best_store }}</span>
+                  </div>
+                {% else %}
+                  <p class="text-muted small mt-2">Price unavailable</p>
+                {% endif %}
+
+                <div class="card-actions mt-2">
+                  <a href="{{ url_for('product_detail', product_id=p.id) }}" class="btn btn-accent btn-sm">
+                    <i class="bi bi-eye"></i> Details
+                  </a>
+                  <a href="{{ url_for('wishlist_toggle', product_id=p.id) }}" class="btn btn-outline-danger btn-sm">
+                    <i class="bi bi-heart{% if p.id in wishlist_ids %}-fill{% endif %}"></i>
+                  </a>
+                  <a href="{{ url_for('compare', id1=p.id) }}" class="btn btn-outline-secondary btn-sm" title="Compare">
+                    <i class="bi bi-arrow-left-right"></i>
+                  </a>
+                </div>
+              </div>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+      {% else %}
+        <!-- No Results -->
+        <div class="no-results text-center py-5">
+          <i class="bi bi-search display-1 text-muted"></i>
+          <h4 class="mt-3">No products found</h4>
+          <p class="text-muted">Try a different search term or remove the filters.</p>
+          <a href="{{ url_for('products') }}" class="btn btn-accent">Browse All Products</a>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

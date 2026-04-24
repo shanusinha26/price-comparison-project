@@ -1,0 +1,152 @@
+{% extends "base.html" %}
+{% block title %}PriceWise – Compare Prices, Save More{% endblock %}
+
+{% block content %}
+
+<!-- ═══ HERO ═══════════════════════════════════════════════════════ -->
+<section class="hero">
+  <div class="hero-bg-shapes">
+    <div class="shape s1"></div>
+    <div class="shape s2"></div>
+    <div class="shape s3"></div>
+  </div>
+  <div class="container hero-content text-center">
+    <div class="hero-badge">🔥 India's #1 Price Comparison Tool</div>
+    <h1 class="hero-title">Stop Overpaying.<br><span class="text-accent">Compare &amp; Save.</span></h1>
+    <p class="hero-subtitle">Instantly compare prices from Amazon, Flipkart, Meesho &amp; Myntra — all in one place.</p>
+
+    <!-- Search Bar -->
+    <div class="search-wrapper mx-auto position-relative" style="max-width:600px">
+      <form action="{{ url_for('products') }}" method="GET" autocomplete="off">
+        <div class="input-group hero-search">
+          <span class="input-group-text"><i class="bi bi-search"></i></span>
+          <input type="text" name="q" id="heroSearch" class="form-control"
+                 placeholder="Search mobiles, laptops, clothes, shoes…"
+                 value="{{ request.args.get('q','') }}" />
+          <button class="btn btn-accent" type="submit">Search</button>
+        </div>
+      </form>
+      <!-- Autocomplete dropdown -->
+      <ul id="autocomplete" class="autocomplete-list list-unstyled"></ul>
+    </div>
+
+    <!-- Category Pills -->
+    <div class="category-pills mt-4">
+      {% for cat in categories %}
+        <a href="{{ url_for('products', category=cat['category']) }}" class="cat-pill">
+          {% if cat['category'] == 'Mobile' %}<i class="bi bi-phone"></i>
+          {% elif cat['category'] == 'Laptop' %}<i class="bi bi-laptop"></i>
+          {% elif cat['category'] == 'Clothing' %}<i class="bi bi-bag"></i>
+          {% elif cat['category'] == 'Shoes' %}<i class="bi bi-person-walking"></i>
+          {% elif cat['category'] == 'Electronics' %}<i class="bi bi-cpu"></i>
+          {% elif cat['category'] == 'Books' %}<i class="bi bi-book"></i>
+          {% else %}<i class="bi bi-grid"></i>{% endif %}
+          {{ cat['category'] }}
+        </a>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- ═══ STATS BAR ════════════════════════════════════════════════════ -->
+<section class="stats-bar">
+  <div class="container">
+    <div class="row text-center g-0">
+      <div class="col-6 col-md-3 stat-item">
+        <div class="stat-num">4</div>
+        <div class="stat-label">Stores Tracked</div>
+      </div>
+      <div class="col-6 col-md-3 stat-item">
+        <div class="stat-num">{{ featured|length }}+</div>
+        <div class="stat-label">Products</div>
+      </div>
+      <div class="col-6 col-md-3 stat-item">
+        <div class="stat-num">₹0</div>
+        <div class="stat-label">Signup Fee</div>
+      </div>
+      <div class="col-6 col-md-3 stat-item">
+        <div class="stat-num">Real‑time</div>
+        <div class="stat-label">Price Updates</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ FEATURED PRODUCTS ════════════════════════════════════════════ -->
+<section class="section-pad">
+  <div class="container">
+    <div class="section-header">
+      <h2 class="section-title">Featured Deals</h2>
+      <a href="{{ url_for('products') }}" class="btn btn-outline-accent btn-sm">View All <i class="bi bi-arrow-right"></i></a>
+    </div>
+    <div class="row g-4">
+      {% for p in featured %}
+      <div class="col-sm-6 col-lg-4">
+        <div class="product-card h-100">
+          {% if p.discount_pct and p.discount_pct > 5 %}
+            <div class="discount-badge">-{{ p.discount_pct }}%</div>
+          {% endif %}
+          <div class="product-img-wrap">
+            <img src="{{ p.image }}" alt="{{ p.name }}" class="product-img" loading="lazy" />
+          </div>
+          <div class="product-card-body">
+            <span class="cat-tag">{{ p.category }}</span>
+            <h6 class="product-name">{{ p.name }}</h6>
+            {% if p.lowest_price %}
+              <div class="price-row">
+                <span class="best-price">₹{{ "{:,.0f}".format(p.lowest_price) }}</span>
+                <span class="best-store-tag">{{ p.best_store }}</span>
+              </div>
+              {% if p.savings %}
+                <small class="savings-note">Save ₹{{ "{:,.0f}".format(p.savings) }} vs highest price</small>
+              {% endif %}
+            {% else %}
+              <p class="text-muted small">Price unavailable</p>
+            {% endif %}
+            <div class="card-actions mt-2">
+              <a href="{{ url_for('product_detail', product_id=p.id) }}" class="btn btn-accent btn-sm">
+                <i class="bi bi-eye"></i> View Deal
+              </a>
+              <a href="{{ url_for('wishlist_toggle', product_id=p.id) }}" class="btn btn-outline-danger btn-sm">
+                <i class="bi bi-heart{% if p.id in session.get('wishlist',[]) %}-fill{% endif %}"></i>
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- ═══ HOW IT WORKS ══════════════════════════════════════════════════ -->
+<section class="how-section section-pad">
+  <div class="container">
+    <h2 class="section-title text-center mb-5">How PriceWise Works</h2>
+    <div class="row g-4 justify-content-center">
+      <div class="col-md-4 text-center">
+        <div class="how-step">
+          <div class="how-icon"><i class="bi bi-search"></i></div>
+          <h5>1. Search</h5>
+          <p>Type any product name and instantly see all matching results from our database.</p>
+        </div>
+      </div>
+      <div class="col-md-4 text-center">
+        <div class="how-step">
+          <div class="how-icon"><i class="bi bi-bar-chart-line"></i></div>
+          <h5>2. Compare</h5>
+          <p>View prices side-by-side from Amazon, Flipkart, Meesho &amp; Myntra in seconds.</p>
+        </div>
+      </div>
+      <div class="col-md-4 text-center">
+        <div class="how-step">
+          <div class="how-icon"><i class="bi bi-piggy-bank"></i></div>
+          <h5>3. Save</h5>
+          <p>Pick the cheapest store and save real money on every purchase.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+{% endblock %}

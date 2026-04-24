@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+{% block title %}Admin Panel – PriceWise{% endblock %}
+
+{% block content %}
+<div class="container section-pad">
+  <div class="admin-header">
+    <h2><i class="bi bi-shield-lock-fill text-accent"></i> Admin Panel</h2>
+    <a href="{{ url_for('add_product') }}" class="btn btn-accent">
+      <i class="bi bi-plus-circle"></i> Add New Product
+    </a>
+  </div>
+
+  <!-- ── Products Table ── -->
+  <div class="admin-card mt-4">
+    <h5 class="admin-card-title">Products ({{ products|length }})</h5>
+    <div class="table-responsive">
+      <table class="table table-hover align-middle admin-table">
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Image</th>
+            <th>Name</th>
+            <th>Category</th>
+            <th>Amazon</th>
+            <th>Flipkart</th>
+            <th>Meesho</th>
+            <th>Myntra</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for p in products %}
+          <tr>
+            <td><span class="id-badge">#{{ p['id'] }}</span></td>
+            <td><img src="{{ p['image'] }}" alt="{{ p['name'] }}" class="admin-thumb" /></td>
+            <td><strong>{{ p['name'] }}</strong></td>
+            <td><span class="cat-tag">{{ p['category'] }}</span></td>
+            <td>{% if p['amazon_price'] %}₹{{ "{:,.0f}".format(p['amazon_price']) }}{% else %}<span class="text-muted">—</span>{% endif %}</td>
+            <td>{% if p['flipkart_price'] %}₹{{ "{:,.0f}".format(p['flipkart_price']) }}{% else %}<span class="text-muted">—</span>{% endif %}</td>
+            <td>{% if p['meesho_price'] %}₹{{ "{:,.0f}".format(p['meesho_price']) }}{% else %}<span class="text-muted">—</span>{% endif %}</td>
+            <td>{% if p['myntra_price'] %}₹{{ "{:,.0f}".format(p['myntra_price']) }}{% else %}<span class="text-muted">—</span>{% endif %}</td>
+            <td>
+              <a href="{{ url_for('edit_product', product_id=p['id']) }}" class="btn btn-sm btn-outline-primary me-1">
+                <i class="bi bi-pencil"></i>
+              </a>
+              <form method="POST" action="{{ url_for('delete_product', product_id=p['id']) }}" class="d-inline"
+                    onsubmit="return confirm('Delete {{ p['name'] }}?')">
+                <button class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button>
+              </form>
+              <a href="{{ url_for('product_detail', product_id=p['id']) }}" class="btn btn-sm btn-outline-secondary ms-1">
+                <i class="bi bi-eye"></i>
+              </a>
+            </td>
+          </tr>
+          {% else %}
+          <tr><td colspan="9" class="text-center text-muted">No products yet.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ── Contact Messages ── -->
+  <div class="admin-card mt-5">
+    <h5 class="admin-card-title">Contact Messages ({{ contacts|length }})</h5>
+    <div class="table-responsive">
+      <table class="table table-hover admin-table">
+        <thead>
+          <tr><th>#</th><th>Name</th><th>Email</th><th>Message</th></tr>
+        </thead>
+        <tbody>
+          {% for c in contacts %}
+          <tr>
+            <td>{{ c['id'] }}</td>
+            <td>{{ c['name'] }}</td>
+            <td><a href="mailto:{{ c['email'] }}">{{ c['email'] }}</a></td>
+            <td>{{ c['message'] }}</td>
+          </tr>
+          {% else %}
+          <tr><td colspan="4" class="text-center text-muted">No messages yet.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,104 @@
+{% extends "base.html" %}
+{% block title %}Compare Products – PriceWise{% endblock %}
+
+{% block content %}
+<div class="container section-pad">
+  <h2 class="page-title mb-4"><i class="bi bi-arrow-left-right"></i> Compare Products</h2>
+
+  <!-- Selector Form -->
+  <div class="compare-selector-card mb-5">
+    <form method="GET" action="{{ url_for('compare') }}" class="row g-3 align-items-end">
+      <div class="col-md-5">
+        <label class="form-label">Product 1</label>
+        <select name="id1" class="form-select">
+          <option value="">— Select Product —</option>
+          {% for p in all_products %}
+            <option value="{{ p['id'] }}" {% if p['id'] == id1 %}selected{% endif %}>{{ p['name'] }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-md-1 text-center compare-vs">VS</div>
+      <div class="col-md-5">
+        <label class="form-label">Product 2</label>
+        <select name="id2" class="form-select">
+          <option value="">— Select Product —</option>
+          {% for p in all_products %}
+            <option value="{{ p['id'] }}" {% if p['id'] == id2 %}selected{% endif %}>{{ p['name'] }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-md-1">
+        <button type="submit" class="btn btn-accent w-100"><i class="bi bi-eye"></i> Compare</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- Comparison Results -->
+  {% if p1 and p2 %}
+  <div class="row g-4">
+    {% for p in [p1, p2] %}
+    <div class="col-md-6">
+      <div class="compare-card {% if loop.first %}compare-left{% else %}compare-right{% endif %}">
+        <div class="compare-img-wrap">
+          <img src="{{ p.image }}" alt="{{ p.name }}" class="compare-img" />
+        </div>
+        <div class="p-4">
+          <span class="cat-tag">{{ p.category }}</span>
+          <h4 class="mt-2 mb-3">{{ p.name }}</h4>
+          <p class="text-muted small">{{ p.description }}</p>
+
+          <table class="table compare-price-table">
+            <thead><tr><th>Store</th><th>Price</th></tr></thead>
+            <tbody>
+              {% for store_key, label in store_labels.items() %}
+                {% if p[store_key] %}
+                <tr class="{% if label == p.best_store %}table-success{% endif %}">
+                  <td><strong>{{ label }}</strong>
+                    {% if label == p.best_store %}<i class="bi bi-trophy-fill text-warning ms-1"></i>{% endif %}
+                  </td>
+                  <td>₹{{ "{:,.0f}".format(p[store_key]) }}</td>
+                </tr>
+                {% endif %}
+              {% endfor %}
+            </tbody>
+          </table>
+
+          {% if p.lowest_price %}
+          <div class="compare-summary">
+            <div><span class="label">Best Price</span> <strong>₹{{ "{:,.0f}".format(p.lowest_price) }}</strong></div>
+            <div><span class="label">Best Store</span> <strong>{{ p.best_store }}</strong></div>
+            {% if p.savings %}<div><span class="label">You Save</span> <strong class="text-success">₹{{ "{:,.0f}".format(p.savings) }}</strong></div>{% endif %}
+            {% if p.discount_pct %}<div><span class="label">Discount</span> <strong class="text-success">{{ p.discount_pct }}%</strong></div>{% endif %}
+          </div>
+          {% endif %}
+
+          <a href="{{ url_for('product_detail', product_id=p.id) }}" class="btn btn-accent btn-sm mt-3 w-100">
+            <i class="bi bi-eye"></i> View Full Details
+          </a>
+        </div>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+
+  <!-- Winner Banner -->
+  {% if p1.lowest_price and p2.lowest_price %}
+    {% set winner = p1 if p1.lowest_price <= p2.lowest_price else p2 %}
+    <div class="winner-banner mt-5">
+      <i class="bi bi-trophy-fill"></i>
+      <strong>{{ winner.name }}</strong> wins with the lowest price of
+      <strong>₹{{ "{:,.0f}".format(winner.lowest_price) }}</strong>
+      on <strong>{{ winner.best_store }}</strong>!
+    </div>
+  {% endif %}
+
+  {% elif p1 or p2 %}
+    <div class="alert alert-info">Please select a second product to compare.</div>
+  {% else %}
+    <div class="no-results text-center py-5">
+      <i class="bi bi-arrow-left-right display-1 text-muted"></i>
+      <h4 class="mt-3">Select two products above to compare</h4>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}
